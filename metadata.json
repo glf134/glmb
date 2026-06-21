@@ -1,0 +1,6 @@
+{
+  "name": "人脸库设置与资产管理系统",
+  "description": "基于 React 和 Tailwind CSS 打造的高保真人脸库管理与资产比对控制台，支持多维度档案统计、样本占比可视化、向量检索及检索算法配置。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

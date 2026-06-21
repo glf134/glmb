@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Google AI Studio App</title>
+    <script>
+      (function() {
+        try {
+          var originalFetch = window.fetch;
+          var fetchValue = originalFetch;
+
+          function defineProxy(obj, prop) {
+            try {
+              Object.defineProperty(obj, prop, {
+                get: function() {
+                  return fetchValue;
+                },
+                set: function(val) {
+                  fetchValue = val;
+                },
+                configurable: true,
+                enumerable: true
+              });
+              return true;
+            } catch (e) {
+              return false;
+            }
+          }
+
+          // Try defining directly on window instance first
+          var windowSuccess = defineProxy(window, 'fetch');
+          
+          if (!windowSuccess) {
+            // Try on the Window prototype chain.
+            // Under prototype inheritance, if window.fetch = xxx is called,
+            // and window itself doesn't have an own 'fetch' property but its prototype has a setter,
+            // the setter of the prototype is called instead of failing.
+            var proto = Object.getPrototypeOf(window);
+            while (proto && proto !== Object.prototype) {
+              if (defineProxy(proto, 'fetch')) {
+                break;
+              }
+              proto = Object.getPrototypeOf(proto);
+            }
+          }
+
+          // Also try globalThis
+          if (typeof globalThis !== 'undefined') {
+            defineProxy(globalThis, 'fetch');
+          }
+        } catch (e) {
+          console.warn("Could not patch window.fetch setter:", e);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
